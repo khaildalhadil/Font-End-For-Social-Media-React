@@ -2,31 +2,61 @@
 
 import { useState } from "react";
 import PostActivity from "./PostActivity";
+import { MdDeleteOutline } from "react-icons/md";
+import { TiEdit } from "react-icons/ti";
+import { deletePost } from "../Services/postApis";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export default function Post({post}) {
-
-  const {name, message} = post;
+  
+  const {id, name, message} = post;
 
   const [like, setLike] = useState(0);
   const [comment, setComment] = useState(0);
 
-  
+  const queryClient =  useQueryClient();
+
+  const deleteMutation = useMutation({
+    
+    mutationFn: deletePost,
+
+    onSuccess() {
+      queryClient.invalidateQueries({queryKey: ["posts"]});
+    },
+
+    onError(err) {
+      console.log(err.message)
+    }
+  })
+
+  async function handelDeletePost() {
+
+    // const res = await deletePost(id);
+    await deleteMutation.mutateAsync(id);
+    
+  }
 
   return (
     <div className="bg-white mt-5 rounded px-5 py-4">
-      <div className="flex items-center gap-4">
-        
-        <img 
-          src="https://cdn-icons-png.flaticon.com/512/1144/1144760.png" 
-          alt="user image" 
-          className="h-13 w-13 border-2 border-green-700 object-cover rounded-full " />
-        {/* <img src={img} alt="user image" className="h-13 w-13 border-2 border-green-700 object-cover rounded-full " /> */}
+      <div className="flex justify-between ">
+        <div className="flex items-center gap-4">
+          
+          <img 
+            src="https://cdn-icons-png.flaticon.com/512/1144/1144760.png" 
+            alt="user image" 
+            className="h-13 w-13 border-2 border-green-700 object-cover rounded-full " />
+          {/* <img src={img} alt="user image" className="h-13 w-13 border-2 border-green-700 object-cover rounded-full " /> */}
 
-        <div className="flex flex-col">
-          <span className="font-bold w-35">{name}</span>
-          {/* <span className="text-sm">{skill}</span> */}
+          <div className="flex flex-col">
+            <span className="font-bold w-35">{name}</span>
+            {/* <span className="text-sm">{skill}</span> */}
+          </div>
+          
         </div>
-        
+        <div className="flex gap-2 items-center text-2xl">
+          <MdDeleteOutline onClick={handelDeletePost} className="rounded-full cursor-pointer text-3xl hover:bg-red-300 p-1" />
+          <TiEdit className="rounded-full cursor-pointer text-3xl  hover:bg-blue-300 p-1"  />
+        </div>
       </div>
 
       <div className="mt-4">
